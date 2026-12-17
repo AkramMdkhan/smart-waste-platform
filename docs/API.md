@@ -11,7 +11,7 @@ GET, PATCH       /me
 GET              /notifications
 PATCH            /notifications/:id/read
 GET              /areas                  active only
-POST             /uploads/signature
+POST             /uploads                image only, max 2 MB, Express sends it to imgBB
 
 ## Customer
 POST             /customer/requests
