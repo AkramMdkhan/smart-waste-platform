@@ -4,6 +4,7 @@ import express from "express";
 import helmet from "helmet";
 import { connectDB } from "./config/db.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import meRoutes from "./routes/me.routes.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -22,6 +23,8 @@ app.use(async (_req, _res, next) => {
 app.get("/api/health", (_req, res) => {
   res.json({ success: true, data: null, message: "Server is running" });
 });
+
+app.use("/api/me", meRoutes);
 
 // these two must stay after all routes
 app.use(notFound);
