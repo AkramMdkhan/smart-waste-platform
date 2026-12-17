@@ -1,0 +1,40 @@
+import "dotenv/config";
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import { connectDB } from "./config/db.js";
+
+const app = express();
+const port = Number(process.env.PORT) || 5000;
+
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// every request waits for the database connection
+app.use(async (_req, _res, next) => {
+  await connectDB();
+  next();
+});
+
+app.get("/api/health", (_req, res) => {
+  res.json({ success: true, data: null, message: "Server is running" });
+});
+
+// Vercel runs the app itself, so only listen on our own computer
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      console.log("MongoDB connected");
+      app.listen(port, () => {
+        console.log(`Server running on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error("MongoDB connection failed:", error.message);
+      process.exit(1);
+    });
+}
+
+export default app;
