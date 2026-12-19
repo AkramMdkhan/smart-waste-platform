@@ -34,6 +34,16 @@ export const auth = betterAuth({
       if (ctx.path === "/sign-up/email" && !ctx.body?.phone?.trim()) {
         throw new APIError("BAD_REQUEST", { message: "Phone number is required" });
       }
+
+      // check before the password, so the person gets a clear message
+      if (ctx.path === "/sign-in/email") {
+        const email = String(ctx.body?.email ?? "").toLowerCase();
+        const user = await db.collection("user").findOne({ email });
+
+        if (user?.isActive === false) {
+          throw new APIError("FORBIDDEN", { message: "Account is deactivated" });
+        }
+      }
     }),
   },
   databaseHooks: {
