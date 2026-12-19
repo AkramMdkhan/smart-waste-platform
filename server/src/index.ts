@@ -11,6 +11,7 @@ import adminAreaRoutes from "./routes/admin-areas.routes.js";
 import areaRoutes from "./routes/areas.routes.js";
 import adminRecyclingCenterRoutes from "./routes/admin-recycling-centers.routes.js";
 import operatorRecyclingCenterRoutes from "./routes/operator-recycling-centers.routes.js";
+import adminOperatorRoutes from "./routes/admin-operators.routes.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -39,6 +40,7 @@ app.use("/api/admin/areas", adminAreaRoutes);
 app.use("/api/areas", areaRoutes);
 app.use("/api/admin/recycling-centers", adminRecyclingCenterRoutes);
 app.use("/api/operator/recycling-centers", operatorRecyclingCenterRoutes);
+app.use("/api/admin/operators", adminOperatorRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
