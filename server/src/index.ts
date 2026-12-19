@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { connectDB } from "./config/db.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import meRoutes from "./routes/me.routes.js";
+import adminCategoryRoutes from "./routes/admin-categories.routes.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -25,6 +26,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/me", meRoutes);
+app.use("/api/admin/categories", adminCategoryRoutes);
 
 // these two must stay after all routes
 app.use(notFound);
