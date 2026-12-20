@@ -127,7 +127,7 @@ export function ProfileForm() {
               control={control}
               name="image"
               render={({ field }) => (
-                <ImageUpload value={field.value} onChange={field.onChange} />
+                <ImageUpload value={field.value} onChange={field.onChange}  shape="avatar" />
               )}
             />
           </div>

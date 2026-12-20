@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 const allowed = ["image/jpeg", "image/png", "image/webp"];
 const maxSize = 2 * 1024 * 1024;
@@ -12,9 +13,11 @@ const maxSize = 2 * 1024 * 1024;
 type Props = {
   value?: string;
   onChange: (url: string) => void;
+  // "wide" for category and waste photos, "avatar" for profile photos
+  shape?: "wide" | "avatar";
 };
 
-export function ImageUpload({ value, onChange }: Props) {
+export function ImageUpload({ value, onChange, shape = "wide" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -46,6 +49,8 @@ export function ImageUpload({ value, onChange }: Props) {
     }
   }
 
+  const avatar = shape === "avatar";
+
   return (
     <div className="space-y-2">
       <input
@@ -60,14 +65,23 @@ export function ImageUpload({ value, onChange }: Props) {
       />
 
       {value ? (
-        <div className="relative h-40 w-full overflow-hidden rounded-md border">
+        <div
+          className={cn(
+            "relative overflow-hidden border",
+            avatar ? "size-32 rounded-full" : "h-40 w-full rounded-md",
+          )}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Uploaded preview" className="h-full w-full object-cover" />
+          <img
+            src={value}
+            alt="Uploaded preview"
+            className="h-full w-full object-cover object-top"
+          />
           <Button
             type="button"
             size="icon"
             variant="secondary"
-            className="absolute right-2 top-2 size-7"
+            className={cn("absolute size-7", avatar ? "bottom-1 right-1" : "right-2 top-2")}
             onClick={() => onChange("")}
             aria-label="Remove image"
           >
