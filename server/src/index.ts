@@ -21,6 +21,7 @@ import operatorRequestRoutes from "./routes/operator-requests.routes.js";
 import operatorStatsRoutes from "./routes/operator-stats.routes.js";
 import customerPayRoutes from "./routes/customer-pay.routes.js";
 import paymentRoutes from "./routes/payments.routes.js";
+import adminPaymentRoutes from "./routes/admin-payments.routes.js";
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 
@@ -58,6 +59,7 @@ app.use("/api/operator/requests", operatorRequestRoutes);
 app.use("/api/operator/stats", operatorStatsRoutes);
 app.use("/api/customer/requests", customerPayRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/admin/payments", adminPaymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
