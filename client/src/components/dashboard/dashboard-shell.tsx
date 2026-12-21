@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { NotificationBell } from "@/components/notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -191,6 +192,7 @@ export function DashboardShell({ role, user, children }: Props) {
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <Link
               href="/"
               aria-label="Go to website"
