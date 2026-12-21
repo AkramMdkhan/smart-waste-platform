@@ -1,6 +1,14 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, Recycle, UserRound } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  UserRound,
+} from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,7 +21,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { clearApiToken } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -36,6 +49,41 @@ const profiles: Record<string, string> = {
   operator: "/operator/profile",
   customer: "/dashboard/profile",
 };
+
+function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
+  const isSmall = size === "sm";
+
+  return (
+    <span className="flex items-center gap-3">
+      <Image
+        src="/smart-waste-logo.png"
+        alt="Smart Waste Recycle Platform"
+        width={isSmall ? 52 : 64}
+        height={isSmall ? 52 : 64}
+        priority={!isSmall}
+        className={
+          isSmall
+            ? "h-11 w-11 shrink-0 object-contain"
+            : "h-12 w-12 shrink-0 object-contain sm:h-13 sm:w-13"
+        }
+      />
+      <span className="flex flex-col leading-none">
+        <span
+          className={
+            isSmall
+              ? "text-sm font-bold tracking-tight text-foreground"
+              : "text-base font-bold tracking-tight text-foreground sm:text-lg"
+          }
+        >
+          Smart <span className="text-emerald-600 dark:text-emerald-400">Waste</span>
+        </span>
+        <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] text-emerald-700 uppercase dark:text-emerald-400">
+          Recycle Platform
+        </span>
+      </span>
+    </span>
+  );
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -64,37 +112,56 @@ export function Navbar() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-          <Recycle className="size-6 text-green-600" />
-          Smart Waste
+    <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        {/* Brand Logo */}
+        <Link
+          href="/"
+          className="group flex shrink-0 items-center rounded-xl py-1 transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+        >
+          <BrandMark />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              data-active={isActive(link.href)}
-              className="rounded-md px-3 py-2 text-sm hover:bg-accent data-[active=true]:font-medium data-[active=true]:text-green-700"
-            >
-              {link.label}
-            </Link>
-          ))}
+        {/* Desktop Pill Navigation */}
+        <nav className="hidden items-center gap-1 rounded-full border border-emerald-600/15 bg-emerald-950/[0.03] p-1 md:flex dark:bg-emerald-500/10">
+          {links.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                data-active={active}
+                className="relative rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-all duration-200 hover:bg-emerald-600 hover:text-white hover:shadow-sm hover:shadow-emerald-600/25 active:scale-[0.97] data-[active=true]:bg-emerald-600 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-sm data-[active=true]:shadow-emerald-600/30"
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 md:flex">
-            {isPending && <Skeleton className="h-9 w-40" />}
+        {/* Right Actions */}
+        <div className="flex items-center gap-2.5">
+          <div className="hidden items-center gap-2.5 md:flex">
+            {isPending && <Skeleton className="h-9 w-44 rounded-lg" />}
 
             {!isPending && !user && (
               <>
-                <Link href="/login" className={buttonVariants({ variant: "outline" })}>
+                <Link
+                  href="/login"
+                  className={buttonVariants({
+                    variant: "ghost",
+                    className:
+                      "h-9 rounded-lg px-4 text-sm font-medium text-foreground/80 transition-colors hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-400",
+                  })}
+                >
                   Login
                 </Link>
-                <Link href="/register" className={buttonVariants()}>
+                <Link
+                  href="/register"
+                  className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all duration-200 hover:bg-emerald-700 hover:shadow-md hover:shadow-emerald-600/30 active:scale-[0.98]"
+                >
                   Register
+                  <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </>
             )}
@@ -103,7 +170,11 @@ export function Navbar() {
               <>
                 <Link
                   href={dashboards[role] ?? "/dashboard"}
-                  className={buttonVariants({ variant: "outline" })}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className:
+                      "h-9 gap-2 rounded-lg border-emerald-600/30 bg-emerald-500/5 text-sm font-medium text-emerald-700 transition-all duration-200 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400 dark:hover:text-white",
+                  })}
                 >
                   <LayoutDashboard className="size-4" />
                   Dashboard
@@ -111,25 +182,47 @@ export function Navbar() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger
-                    className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex items-center gap-2 rounded-full border border-transparent p-0.5 pr-2 outline-none transition-colors hover:border-emerald-600/30 hover:bg-emerald-600/10 focus-visible:ring-2 focus-visible:ring-emerald-500/40"
                     aria-label="Open profile menu"
                   >
-                    <Avatar>
-                      {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                      <AvatarFallback>{initials}</AvatarFallback>
+                    <Avatar className="size-8 ring-2 ring-emerald-500/20 transition-all group-hover:ring-emerald-600/50">
+                      {user.image && (
+                        <AvatarImage src={user.image} alt={user.name} />
+                      )}
+                      <AvatarFallback className="bg-emerald-600/15 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        {initials}
+                      </AvatarFallback>
                     </Avatar>
+                    <ChevronDown className="size-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <div className="px-2 py-2">
-                      <p className="truncate text-sm font-medium">{user.name}</p>
-                      <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-60 rounded-xl border-border/80 p-1.5 shadow-lg"
+                  >
+                    <div className="px-2.5 py-2">
+                      <p className="truncate text-sm font-semibold">{user.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                      <span className="mt-1.5 inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+                        {role}
+                      </span>
                     </div>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => router.push(profiles[role] ?? "/dashboard/profile")}>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        router.push(profiles[role] ?? "/dashboard/profile")
+                      }
+                      className="cursor-pointer rounded-lg py-2 transition-colors focus:bg-emerald-600 focus:text-white"
+                    >
                       <UserRound className="size-4" />
                       Profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={logout}>
+                    <DropdownMenuItem
+                      onClick={logout}
+                      className="cursor-pointer rounded-lg py-2 text-red-600 transition-colors focus:bg-red-600 focus:text-white dark:text-red-400"
+                    >
                       <LogOut className="size-4" />
                       Logout
                     </DropdownMenuItem>
@@ -142,7 +235,7 @@ export function Navbar() {
           <Button
             variant="outline"
             size="icon"
-            className="md:hidden"
+            className="size-10 rounded-lg border-emerald-600/25 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white md:hidden"
             aria-label="Open menu"
             onClick={() => setMenuOpen(true)}
           >
@@ -151,70 +244,100 @@ export function Navbar() {
         </div>
       </div>
 
+      {/* Mobile Drawer */}
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-72">
-          <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
-              <Recycle className="size-5 text-green-600" />
-              Smart Waste
+        <SheetContent side="left" className="flex w-80 flex-col p-0">
+          <SheetHeader className="border-b border-border/60 px-5 py-4">
+            <SheetTitle className="flex items-center text-left">
+              <Link href="/" onClick={() => setMenuOpen(false)}>
+                <BrandMark size="sm" />
+              </Link>
             </SheetTitle>
           </SheetHeader>
 
-          <nav className="flex flex-col gap-1 px-4">
+          <nav className="flex flex-col gap-1.5 p-4">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 data-active={isActive(link.href)}
-                className="rounded-md px-3 py-2 text-sm hover:bg-accent data-[active=true]:bg-accent data-[active=true]:font-medium"
+                className="rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-emerald-600 hover:text-white data-[active=true]:bg-emerald-600 data-[active=true]:font-semibold data-[active=true]:text-white"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          <div className="mt-4 flex flex-col gap-2 border-t px-4 pt-4">
+          <div className="mt-auto flex flex-col gap-2.5 border-t border-border/60 bg-muted/20 p-4">
             {!isPending && !user && (
               <>
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className={buttonVariants({ variant: "outline" })}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className:
+                      "w-full rounded-lg hover:border-emerald-600 hover:bg-emerald-600 hover:text-white",
+                  })}
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
-                  className={buttonVariants()}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
                 >
                   Register
+                  <ArrowRight className="size-3.5" />
                 </Link>
               </>
             )}
 
             {!isPending && user && (
               <>
-                <div className="mb-1 min-w-0">
-                  <p className="truncate text-sm font-medium">{user.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                <div className="mb-1 flex items-center gap-3 rounded-lg border border-border/60 bg-background p-2.5">
+                  <Avatar className="size-9">
+                    {user.image && (
+                      <AvatarImage src={user.image} alt={user.name} />
+                    )}
+                    <AvatarFallback className="bg-emerald-600/15 text-xs font-semibold text-emerald-700">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{user.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </p>
+                  </div>
                 </div>
                 <Link
                   href={dashboards[role] ?? "/dashboard"}
                   onClick={() => setMenuOpen(false)}
-                  className={buttonVariants()}
+                  className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
                 >
+                  <LayoutDashboard className="size-4" />
                   Dashboard
                 </Link>
                 <Link
                   href={profiles[role] ?? "/dashboard/profile"}
                   onClick={() => setMenuOpen(false)}
-                  className={buttonVariants({ variant: "outline" })}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className:
+                      "w-full gap-2 rounded-lg hover:border-emerald-600 hover:bg-emerald-600 hover:text-white",
+                  })}
                 >
+                  <UserRound className="size-4" />
                   Profile
                 </Link>
-                <Button variant="outline" onClick={logout}>
+                <Button
+                  variant="ghost"
+                  onClick={logout}
+                  className="w-full gap-2 rounded-lg text-red-600 hover:bg-red-600 hover:text-white"
+                >
+                  <LogOut className="size-4" />
                   Logout
                 </Button>
               </>
@@ -225,6 +348,3 @@ export function Navbar() {
     </header>
   );
 }
-
-
-

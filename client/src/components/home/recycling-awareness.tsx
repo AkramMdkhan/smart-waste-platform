@@ -1,22 +1,41 @@
-import { Droplets, Layers, Recycle, ShoppingBag } from "lucide-react";
+import {
+  Box,
+  CupSoda,
+  Droplets,
+  FileText,
+  Layers,
+  ShoppingBag,
+  Wine,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { FadeIn, Section, SectionHeading } from "@/components/section";
 import { Card } from "@/components/ui/card";
 
-const materials = [
+interface MaterialItem {
+  name: string;
+  icon: LucideIcon;
+  tip: string;
+}
+
+const materials: MaterialItem[] = [
   {
     name: "Plastic",
+    icon: CupSoda,
     tip: "Empty and rinse bottles and containers, and check the number on the bottom, because not every plastic can be recycled.",
   },
   {
     name: "Paper",
+    icon: FileText,
     tip: "Keep paper and cardboard dry and clean. Grease and food waste make it very hard to recycle.",
   },
   {
     name: "Glass",
+    icon: Wine,
     tip: "Rinse jars and bottles. Glass can be recycled many times without losing quality.",
   },
   {
     name: "Metal",
+    icon: Box,
     tip: "Rinse cans and tins. Metals like aluminium and steel can be recycled again and again.",
   },
 ];
@@ -51,17 +70,20 @@ export function RecyclingAwareness() {
         />
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {materials.map((material, index) => (
-            <FadeIn key={material.name} delay={index * 0.08} className="h-full">
-              <Card className="h-full gap-3 border-white/15 bg-white/10 p-6 text-white backdrop-blur">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-green-500/30">
-                  <Recycle className="size-5" />
-                </span>
-                <h3 className="text-lg font-semibold">{material.name}</h3>
-                <p className="text-sm text-white/80">{material.tip}</p>
-              </Card>
-            </FadeIn>
-          ))}
+          {materials.map((material, index) => {
+            const Icon = material.icon;
+            return (
+              <FadeIn key={material.name} delay={index * 0.08} className="h-full">
+                <Card className="h-full gap-3 border-white/15 bg-white/10 p-6 text-white backdrop-blur">
+                  <span className="flex size-10 items-center justify-center rounded-lg bg-green-500/30">
+                    <Icon className="size-5 text-green-300" />
+                  </span>
+                  <h3 className="text-lg font-semibold">{material.name}</h3>
+                  <p className="text-sm text-white/80">{material.tip}</p>
+                </Card>
+              </FadeIn>
+            );
+          })}
         </div>
 
         <div className="mt-12 grid gap-6 border-t border-white/15 pt-10 md:grid-cols-3">

@@ -38,10 +38,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 type Props = {
   payment: PaymentRow | null;
+  // where the View request button leads, the customer page by default
+  viewRequestHref?: string;
   onClose: () => void;
 };
 
-export function PaymentDetailsDialog({ payment, onClose }: Props) {
+export function PaymentDetailsDialog({ payment, viewRequestHref, onClose }: Props) {
   return (
     <Dialog open={!!payment} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
@@ -49,9 +51,7 @@ export function PaymentDetailsDialog({ payment, onClose }: Props) {
           <>
             <DialogHeader>
               <DialogTitle>Payment details</DialogTitle>
-              <DialogDescription>
-                Request {payment.requestNumber}
-              </DialogDescription>
+              <DialogDescription>Request {payment.requestNumber}</DialogDescription>
             </DialogHeader>
 
             <dl>
@@ -66,13 +66,11 @@ export function PaymentDetailsDialog({ payment, onClose }: Props) {
               <Row label="Payment method">{payment.method ?? "-"}</Row>
               <Row label="Started">{formatDate(payment.createdAt)}</Row>
               <Row label="Paid on">{payment.paidAt ? formatDate(payment.paidAt) : "-"}</Row>
-              {payment.failureReason && (
-                <Row label="Reason">{payment.failureReason}</Row>
-              )}
+              {payment.failureReason && <Row label="Reason">{payment.failureReason}</Row>}
             </dl>
 
             <Link
-              href={`/dashboard/requests/${payment.requestId}`}
+              href={viewRequestHref ?? `/dashboard/requests/${payment.requestId}`}
               className={buttonVariants({ variant: "outline", className: "w-full" })}
             >
               View request
