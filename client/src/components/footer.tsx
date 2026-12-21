@@ -1,4 +1,11 @@
-import { Mail, MapPin, Phone, Recycle } from "lucide-react";
+import {
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  Phone,
+  Recycle,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL!;
@@ -34,13 +41,14 @@ const socials = [
 
 async function getCategories(): Promise<FooterCategory[]> {
   try {
-    const response = await fetch(`${API_URL}/categories`, { next: { revalidate: 300 } });
+    const response = await fetch(`${API_URL}/categories`, {
+      next: { revalidate: 300 },
+    });
     if (!response.ok) return [];
 
     const result = (await response.json()) as { data: FooterCategory[] };
     return Array.isArray(result.data) ? result.data.slice(0, 6) : [];
   } catch {
-    // the footer must never break a page
     return [];
   }
 }
@@ -49,103 +57,172 @@ export async function Footer() {
   const categories = await getCategories();
 
   return (
-    <footer className="border-t bg-muted/40">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-4">
-          <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-            <Recycle className="size-6 text-green-600" />
-            Smart Waste
-          </Link>
-          <p className="text-sm text-muted-foreground">
-            A smart way to request waste collection, track every pickup and see how your
-            waste is recycled. Cleaner homes, cleaner cities.
-          </p>
-          <div className="flex gap-3">
-            {socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.label}
-                className="rounded-full border p-2 text-muted-foreground hover:border-green-600 hover:text-green-600"
-              >
-                <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
-                  <path d={social.path} />
-                </svg>
-              </a>
-            ))}
+    <footer className="relative overflow-hidden bg-gradient-to-b from-emerald-950 via-green-950 to-emerald-950 text-emerald-50">
+      {/* Decorative blurred orbs */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-32 left-1/4 size-80 rounded-full bg-green-500/20 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-32 right-1/4 size-80 rounded-full bg-emerald-400/15 blur-3xl"
+      />
+
+      {/* Subtle grid pattern overlay */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Main columns — tightened top spacing */}
+        <div className="grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* Brand */}
+          <div className="space-y-4 lg:col-span-4">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-green-400 text-emerald-950 shadow-lg shadow-green-500/20">
+                <Recycle className="size-5" />
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="text-[15px] font-semibold tracking-tight text-white">
+                  Smart Waste
+                </span>
+                <span className="mt-1 text-[10px] font-medium uppercase tracking-wider text-emerald-200/60">
+                  Recycling Platform
+                </span>
+              </span>
+            </Link>
+
+            <p className="max-w-sm text-sm leading-relaxed text-emerald-100/70">
+              A smart way to request waste collection, track every pickup and see how
+              your waste is recycled.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-green-400/20 bg-green-400/10 px-2.5 py-1 text-[11px] font-medium text-green-300 backdrop-blur-sm">
+                <ShieldCheck className="size-3" />
+                Verified service
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              {socials.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  className="flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-emerald-100/80 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-green-400/50 hover:bg-green-400/10 hover:text-green-300"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-3.5 fill-current"
+                    aria-hidden="true"
+                  >
+                    <path d={social.path} />
+                  </svg>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div className="lg:col-span-2">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-white">
+              Quick Links
+            </h3>
+            <ul className="space-y-2 text-sm text-emerald-100/70">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-1 transition-colors hover:text-green-300"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Waste Categories */}
+          <div className="lg:col-span-3">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-white">
+              Waste Categories
+            </h3>
+            <ul className="space-y-2 text-sm text-emerald-100/70">
+              {categories.length === 0 && (
+                <li className="text-emerald-100/50">No categories yet.</li>
+              )}
+              {categories.map((category) => (
+                <li key={category._id}>
+                  <Link
+                    href={`/waste-categories?category=${category._id}`}
+                    className="inline-flex items-center gap-1 transition-colors hover:text-green-300"
+                  >
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/waste-categories"
+                  className="inline-flex items-center gap-1 font-medium text-green-300 transition-colors hover:text-green-200"
+                >
+                  View all
+                  <ArrowUpRight className="size-3" />
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div className="lg:col-span-3">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-white">
+              Contact Us
+            </h3>
+            <ul className="space-y-2.5 text-sm text-emerald-100/70">
+              <li className="flex gap-2.5">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-green-300">
+                  <MapPin className="size-3.5" />
+                </span>
+                <span className="pt-0.5">House 12, Road 5, Dhanmondi, Dhaka</span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-green-300">
+                  <Mail className="size-3.5" />
+                </span>
+                <a
+                  href="mailto:support@smartwaste.com"
+                  className="pt-0.5 transition-colors hover:text-green-300"
+                >
+                  support@smartwaste.com
+                </a>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-green-300">
+                  <Phone className="size-3.5" />
+                </span>
+                <a
+                  href="tel:+8801700000000"
+                  className="pt-0.5 transition-colors hover:text-green-300"
+                >
+                  +880 1700-000000
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div>
-          <h3 className="mb-4 font-semibold">Quick Links</h3>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {quickLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="hover:text-foreground hover:underline">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="mb-4 font-semibold">Waste Categories</h3>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {categories.map((category) => (
-              <li key={category._id}>
-                <Link
-                  href={`/waste-categories?category=${category._id}`}
-                  className="hover:text-foreground hover:underline"
-                >
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/waste-categories"
-                className="font-medium text-green-700 hover:underline"
-              >
-                View all categories
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="mb-4 font-semibold">Contact Us</h3>
-          <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex gap-2">
-              <MapPin className="mt-0.5 size-4 shrink-0" />
-              House 12, Road 5, Dhanmondi, Dhaka
-            </li>
-            <li className="flex gap-2">
-              <Mail className="mt-0.5 size-4 shrink-0" />
-              <a href="mailto:support@smartwaste.com" className="hover:underline">
-                support@smartwaste.com
-              </a>
-            </li>
-            <li className="flex gap-2">
-              <Phone className="mt-0.5 size-4 shrink-0" />
-              <a href="tel:+8801700000000" className="hover:underline">
-                +880 1700-000000
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-sm text-muted-foreground sm:flex-row">
+        {/* Bottom bar */}
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 py-4 text-xs text-emerald-100/60 sm:flex-row">
           <p>© {new Date().getFullYear()} Smart Waste. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="/privacy" className="hover:underline">
+          <div className="flex items-center gap-5">
+            <Link href="/privacy" className="transition-colors hover:text-green-300">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:underline">
+            <Link href="/terms" className="transition-colors hover:text-green-300">
               Terms and Conditions
             </Link>
           </div>
