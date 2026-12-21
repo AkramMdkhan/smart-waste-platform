@@ -10,6 +10,7 @@ import {
   REQUEST_STATUSES,
   TIME_SLOTS,
 } from "../models/collection-request.model.js";
+import { notifyAdmins, notifyUser } from "../utils/notify.js";
 import {
   calculateFee,
   generateRequestNumber,
@@ -150,6 +151,12 @@ router.post("/", async (req, res) => {
         requestNumber: generateRequestNumber(),
       });
 
+      await notifyAdmins({
+        title: "New collection request",
+        message: `${user.name} submitted request ${request.requestNumber}.`,
+        requestId: request._id,
+      });
+
       return res.status(201).json({
         success: true,
         data: {
@@ -241,6 +248,21 @@ router.patch("/:id/cancel", async (req, res) => {
     const exists = await CollectionRequest.exists({ _id, customerId });
     if (!exists) throw new AppError(404, "Request not found");
     throw new AppError(409, "This request can no longer be cancelled");
+  }
+
+  await notifyAdmins({
+    title: "Request cancelled",
+    message: `${req.user!.name} cancelled request ${request.requestNumber}.`,
+    requestId: request._id,
+  });
+
+  // the operator no longer needs to collect it
+  if (request.operatorId) {
+    await notifyUser(request.operatorId, "operator", {
+      title: "Request cancelled",
+      message: `The customer cancelled request ${request.requestNumber}.`,
+      requestId: request._id,
+    });
   }
 
   res.json({
