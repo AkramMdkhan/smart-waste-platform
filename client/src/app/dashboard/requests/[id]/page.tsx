@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { PayNowCard } from "@/components/request/pay-now-card";
 import { itemFee } from "@/components/request/pickup-types";
 import { StatusTimeline } from "@/components/request/status-timeline";
 import { StatusBadge } from "@/components/status-badge";
@@ -150,6 +151,13 @@ export default function RequestDetailsPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          <PayNowCard
+            requestId={request._id}
+            status={request.status}
+            paymentStatus={request.paymentStatus}
+            finalFee={request.finalFee}
+          />
+
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Waste categories</CardTitle>
