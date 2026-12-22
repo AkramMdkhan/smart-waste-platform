@@ -2,6 +2,7 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { CollectionRequest } from "../models/collection-request.model.js";
 import { Payment } from "../models/payment.model.js";
+import { notifyAdmins, notifyUser } from "../utils/notify.js";
 import { amountMatches, isPaidStatus, validatePayment } from "../utils/sslcommerz.js";
 
 const router = Router();
@@ -18,9 +19,11 @@ const resultUrl = (paymentId?: string) =>
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
+const formatTaka = (paisa: number) => `৳${(paisa / 100).toFixed(2)}`;
+
 // moves the request to PAID, once, and only if it is still waiting for payment
 async function finishRequest(requestId: mongoose.Types.ObjectId, customerId: unknown) {
-  await CollectionRequest.findOneAndUpdate(
+  return CollectionRequest.findOneAndUpdate(
     { _id: requestId, status: "AWAITING_PAYMENT" },
     {
       $set: { status: "PAID", paymentStatus: "PAID" },
@@ -33,6 +36,7 @@ async function finishRequest(requestId: mongoose.Types.ObjectId, customerId: unk
         },
       },
     },
+    { new: true },
   );
 }
 
@@ -65,6 +69,32 @@ async function failPayment(transactionId: string, reason: string) {
   return String(payment._id);
 }
 
+// tells the customer, the operator and the admins, once per verified payment
+async function notifyPaid(
+  payment: { customerId: unknown; requestId: unknown; requestNumber: string; amount: number },
+  operatorId: unknown,
+) {
+  await notifyUser(payment.customerId, "customer", {
+    title: "Payment completed",
+    message: `Your payment of ${formatTaka(payment.amount)} for request ${payment.requestNumber} was verified. Thank you!`,
+    requestId: payment.requestId,
+  });
+
+  if (operatorId) {
+    await notifyUser(operatorId, "operator", {
+      title: "Payment received",
+      message: `Request ${payment.requestNumber} has been paid. You can now record the recycling.`,
+      requestId: payment.requestId,
+    });
+  }
+
+  await notifyAdmins({
+    title: "Payment received",
+    message: `${formatTaka(payment.amount)} was paid for request ${payment.requestNumber}.`,
+    requestId: payment.requestId,
+  });
+}
+
 // the one place where a payment can become PAID
 async function settle(valId: string, transactionId: string) {
   if (!valId || !transactionId) return { outcome: "failed" as const };
@@ -95,8 +125,10 @@ async function settle(valId: string, transactionId: string) {
     return { outcome: "failed" as const, paymentId };
   }
 
+  let transitioned = null;
+
   try {
-    await Payment.findOneAndUpdate(
+    transitioned = await Payment.findOneAndUpdate(
       { _id: payment._id, status: { $in: OPEN } },
       {
         $set: {
@@ -123,7 +155,12 @@ async function settle(valId: string, transactionId: string) {
   const settled = await Payment.exists({ _id: payment._id, status: "PAID" });
   if (!settled) return { outcome: "failed" as const, paymentId };
 
-  await finishRequest(payment.requestId, payment.customerId);
+  const request = await finishRequest(payment.requestId, payment.customerId);
+
+  // only the call that actually marked it paid sends the notifications,
+  // so the success page and the IPN never send them twice
+  if (transitioned) await notifyPaid(payment, request?.operatorId);
+
   return { outcome: "paid" as const, paymentId };
 }
 
