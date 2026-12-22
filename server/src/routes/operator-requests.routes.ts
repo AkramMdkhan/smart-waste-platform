@@ -9,6 +9,7 @@ import {
   TIME_SLOTS,
 } from "../models/collection-request.model.js";
 import { RecyclingCenter } from "../models/recycling-center.model.js";
+import { notifyUser } from "../utils/notify.js";
 import { calculateFee, roundKg } from "../utils/request-helpers.js";
 
 const router = Router();
@@ -25,6 +26,8 @@ const sorts = {
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const hundredths = (kg: number) => Math.round(kg * 100);
+
+const formatTaka = (paisa: number) => `৳${(paisa / 100).toFixed(2)}`;
 
 function toObjectId(id: string) {
   if (!mongoose.isValidObjectId(id)) throw new AppError(404, "Request not found");
@@ -162,6 +165,12 @@ router.patch("/:id/schedule", async (req, res) => {
     throw new AppError(409, "The schedule can only be set before the waste is collected");
   }
 
+  await notifyUser(updated.customerId, "customer", {
+    title: "Pickup scheduled",
+    message: `Your pickup for request ${updated.requestNumber} is scheduled for ${body.scheduledDate}, ${body.scheduledSlot}.`,
+    requestId: updated._id,
+  });
+
   res.json({
     success: true,
     data: { _id: updated._id, status: updated.status },
@@ -240,6 +249,14 @@ router.patch("/:id/collect", async (req, res) => {
     { new: true },
   );
   if (!updated) throw new AppError(409, "This request was just changed, please reload");
+
+  const totalKg = roundKg(priced.reduce((sum, item) => sum + item.kg, 0));
+
+  await notifyUser(updated.customerId, "customer", {
+    title: "Waste collected",
+    message: `Your waste for request ${updated.requestNumber} was collected (${totalKg} kg). The final fee is ${formatTaka(finalFee)}. Please pay to continue.`,
+    requestId: updated._id,
+  });
 
   res.json({
     success: true,
@@ -342,6 +359,12 @@ router.patch("/:id/complete", async (req, res) => {
     { new: true },
   );
   if (!updated) throw new AppError(409, "This request was just changed, please reload");
+
+  await notifyUser(updated.customerId, "customer", {
+    title: "Recycling completed",
+    message: `The waste from request ${updated.requestNumber} has been sorted and recycled. You can now see the recycling results.`,
+    requestId: updated._id,
+  });
 
   res.json({
     success: true,
