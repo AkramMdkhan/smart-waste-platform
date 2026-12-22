@@ -87,7 +87,7 @@ export function Hero() {
           <div className="space-y-4">
             <h1 className="text-balance text-4xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl lg:leading-[1.08]">
               Turn your waste into a{" "}
-              <span className="text-emerald-300">cleaner tomorrow</span>
+              <span className="text-emerald-500">cleaner tomorrow</span>
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-white/90 drop-shadow-sm sm:text-lg">
