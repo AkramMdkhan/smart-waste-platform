@@ -1,11 +1,20 @@
 "use client";
 
-import { ArrowRight, CalendarCheck, Recycle, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck,
+  Clock,
+  Recycle,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { FadeIn } from "@/components/section";
 import { buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 const dashboards: Record<string, string> = {
   admin: "/admin/dashboard",
@@ -13,16 +22,36 @@ const dashboards: Record<string, string> = {
 };
 
 const steps = [
-  { icon: CalendarCheck, title: "Request", text: "Book a pickup in minutes" },
-  { icon: Truck, title: "Collect", text: "Our operator picks it up" },
-  { icon: Recycle, title: "Recycle", text: "See how it was processed" },
+  {
+    step: "01",
+    icon: CalendarCheck,
+    title: "Schedule Pickup",
+    text: "Book residential or commercial collection in under 60 seconds.",
+  },
+  {
+    step: "02",
+    icon: Truck,
+    title: "Live Dispatch",
+    text: "Track assigned operators in real time from curb to facility.",
+  },
+  {
+    step: "03",
+    icon: Recycle,
+    title: "Verified Impact",
+    text: "Receive weight logs and diversion certificates automatically.",
+  },
+];
+
+const trustSignals = [
+  { icon: ShieldCheck, label: "ISO-compliant tracking" },
+  { icon: Clock, label: "Same-day dispatch available" },
 ];
 
 export function Hero() {
   const { data: session } = authClient.useSession();
   const role = session?.user.role;
 
-  // customers go straight to the request form, everyone else is sent where they belong
+  // Customers go straight to the request form; admins/operators go to their dashboards
   const pickupHref = !session
     ? "/login"
     : role === "customer"
@@ -30,62 +59,95 @@ export function Hero() {
       : (dashboards[role ?? ""] ?? "/");
 
   return (
-    <section className="relative isolate overflow-hidden">
+    <section className="relative isolate overflow-hidden bg-slate-900">
+      {/* Full-clarity background image */}
       <Image
-        src="/hero-banner.jpg"
+        src="/hero-banner2.jpg"
         alt="Sorted recycling bins for paper, plastic, glass and metal"
         fill
         priority
         sizes="100vw"
-        className="-z-20 object-cover"
+        className="-z-20 object-cover object-center"
       />
-      {/* dark green layer keeps the text readable on any photo */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-green-950/90 via-green-950/70 to-green-950/30" />
 
-      <div className="mx-auto flex min-h-[560px] max-w-7xl flex-col justify-center gap-12 px-4 py-16 md:min-h-[680px] md:py-24">
-        <FadeIn className="max-w-2xl space-y-6 text-white">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-sm font-medium backdrop-blur">
-            <Recycle className="size-4" />
-            Smart waste collection and recycling
-          </span>
+      {/* Soft left-to-right scrim: protects text on the left, keeps the right photo crystal clear */}
+      <div
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-transparent"
+        aria-hidden="true"
+      />
 
-          <h1 className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-            Turn your waste into a{" "}
-            <span className="text-green-400">cleaner tomorrow</span>
-          </h1>
+      <div className="mx-auto max-w-7xl px-4 pt-16 pb-12 sm:px-6 md:pt-24 md:pb-16 lg:px-8">
+        {/* Core Value Proposition & CTAs */}
+        <FadeIn className="max-w-2xl space-y-7 text-white">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white backdrop-blur-md sm:text-sm">
+            <Sparkles className="size-3.5 text-emerald-300" />
+            <span>Smart Waste Operations &amp; Recycling Platform</span>
+          </div>
 
-          <p className="max-w-xl text-lg text-white/85">
-            Schedule a waste pickup from your home or business, follow it from request to
-            recycling, and help keep your city clean.
-          </p>
+          <div className="space-y-4">
+            <h1 className="text-balance text-4xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+              Turn your waste into a{" "}
+              <span className="text-emerald-300">cleaner tomorrow</span>
+            </h1>
 
-          <div className="flex flex-wrap gap-3">
-            <Link href={pickupHref} className={buttonVariants({ size: "lg" })}>
+            <p className="max-w-xl text-base leading-relaxed text-white/90 drop-shadow-sm sm:text-lg">
+              Schedule on-demand pickups for your home or business, track operators
+              in real time, and verify how every kilogram is sorted and recycled.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <Link
+              href={pickupHref}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "h-12 gap-2 rounded-lg bg-emerald-500 px-6 text-sm font-semibold text-white shadow-lg shadow-emerald-950/25 transition-all hover:bg-emerald-600"
+              )}
+            >
               Request Waste Pickup
               <ArrowRight className="size-4" />
             </Link>
+
             <Link
               href="/services"
-              className="inline-flex h-10 items-center justify-center rounded-md border border-white/70 px-6 text-sm font-medium text-white transition-colors hover:bg-white/15"
+              className="inline-flex h-12 items-center justify-center rounded-lg border border-white/60 bg-white/15 px-6 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-white/25"
             >
               Explore Services
             </Link>
           </div>
+
+          {/* Trust signals */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/20 pt-6 text-xs text-white/90 sm:text-sm">
+            {trustSignals.map((item) => (
+              <div key={item.label} className="flex items-center gap-2">
+                <item.icon className="size-4 text-emerald-300" />
+                <span>{item.label}</span>
+              </div>
+            ))}
+          </div>
         </FadeIn>
 
-        <FadeIn delay={0.2}>
-          <div className="grid gap-3 sm:grid-cols-3">
+        {/* Bottom Integrated Workflow Bar */}
+        <FadeIn delay={0.2} className="mt-14 lg:mt-16">
+          <div className="grid divide-y divide-slate-200/60 overflow-hidden rounded-2xl border border-white/60 bg-white/85 text-slate-900 shadow-lg backdrop-blur-xl md:grid-cols-3 md:divide-x md:divide-y-0">
             {steps.map((step) => (
               <div
                 key={step.title}
-                className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-4 text-white backdrop-blur"
+                className="group flex items-start gap-4 p-5 transition-colors hover:bg-white"
               >
-                <span className="rounded-lg bg-green-500/30 p-2">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
                   <step.icon className="size-5" />
                 </span>
-                <div>
-                  <p className="font-semibold">{step.title}</p>
-                  <p className="text-sm text-white/80">{step.text}</p>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold tracking-wider text-emerald-600">
+                      {step.step}
+                    </span>
+                    <p className="text-sm font-semibold text-slate-900">{step.title}</p>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    {step.text}
+                  </p>
                 </div>
               </div>
             ))}
