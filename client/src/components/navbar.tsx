@@ -75,7 +75,8 @@ function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
               : "text-base font-bold tracking-tight text-foreground sm:text-lg"
           }
         >
-          Smart <span className="text-emerald-600 dark:text-emerald-400">Waste</span>
+          Smart{" "}
+          <span className="text-emerald-600 dark:text-emerald-400">Waste</span>
         </span>
         <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] text-emerald-700 uppercase dark:text-emerald-400">
           Recycle Platform
@@ -123,7 +124,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Pill Navigation */}
-        <nav className="hidden items-center gap-1 rounded-full border border-emerald-600/15 bg-emerald-950/[0.03] p-1 md:flex dark:bg-emerald-500/10">
+        <nav className="hidden items-center gap-1 rounded-full border border-emerald-600/15 bg-emerald-950/[0.03] p-1 md:flex dark:border-emerald-500/20 dark:bg-emerald-500/10">
           {links.map((link) => {
             const active = isActive(link.href);
             return (
@@ -148,11 +149,7 @@ export function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className={buttonVariants({
-                    variant: "ghost",
-                    className:
-                      "h-9 rounded-lg px-4 text-sm font-medium text-foreground/80 transition-colors hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-400",
-                  })}
+                  className="inline-flex h-9 items-center justify-center rounded-lg px-4 text-sm font-medium text-foreground/80 transition-colors hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:bg-emerald-500/20 dark:hover:text-emerald-400"
                 >
                   Login
                 </Link>
@@ -168,13 +165,10 @@ export function Navbar() {
 
             {!isPending && user && (
               <>
+                {/* Direct styling avoids shadcn outline variant's hover:bg-accent white flash */}
                 <Link
                   href={dashboards[role] ?? "/dashboard"}
-                  className={buttonVariants({
-                    variant: "outline",
-                    className:
-                      "h-9 gap-2 rounded-lg border-emerald-600/30 bg-emerald-500/5 text-sm font-medium text-emerald-700 transition-all duration-200 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400 dark:hover:text-white",
-                  })}
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-500/5 px-4 text-sm font-medium text-emerald-700 transition-all duration-200 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white active:scale-[0.98] dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white"
                 >
                   <LayoutDashboard className="size-4" />
                   Dashboard
@@ -182,7 +176,7 @@ export function Navbar() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger
-                    className="group flex items-center gap-2 rounded-full border border-transparent p-0.5 pr-2 outline-none transition-colors hover:border-emerald-600/30 hover:bg-emerald-600/10 focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+                    className="group flex items-center gap-2 rounded-full border border-transparent p-0.5 pr-2 outline-none transition-colors hover:border-emerald-600/30 hover:bg-emerald-600/10 focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:hover:border-emerald-500/35 dark:hover:bg-emerald-500/15"
                     aria-label="Open profile menu"
                   >
                     <Avatar className="size-8 ring-2 ring-emerald-500/20 transition-all group-hover:ring-emerald-600/50">
@@ -201,7 +195,9 @@ export function Navbar() {
                     className="w-60 rounded-xl border-border/80 p-1.5 shadow-lg"
                   >
                     <div className="px-2.5 py-2">
-                      <p className="truncate text-sm font-semibold">{user.name}</p>
+                      <p className="truncate text-sm font-semibold">
+                        {user.name}
+                      </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {user.email}
                       </p>
@@ -214,14 +210,14 @@ export function Navbar() {
                       onClick={() =>
                         router.push(profiles[role] ?? "/dashboard/profile")
                       }
-                      className="cursor-pointer rounded-lg py-2 transition-colors focus:bg-emerald-600 focus:text-white"
+                      className="cursor-pointer rounded-lg py-2 transition-colors focus:bg-emerald-600 focus:text-white dark:focus:bg-emerald-600 dark:focus:text-white"
                     >
                       <UserRound className="size-4" />
                       Profile
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={logout}
-                      className="cursor-pointer rounded-lg py-2 text-red-600 transition-colors focus:bg-red-600 focus:text-white dark:text-red-400"
+                      className="cursor-pointer rounded-lg py-2 text-red-600 transition-colors focus:bg-red-600 focus:text-white dark:text-red-400 dark:focus:bg-red-600 dark:focus:text-white"
                     >
                       <LogOut className="size-4" />
                       Logout
@@ -235,7 +231,7 @@ export function Navbar() {
           <Button
             variant="outline"
             size="icon"
-            className="size-10 rounded-lg border-emerald-600/25 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white md:hidden"
+            className="size-10 rounded-lg border-emerald-600/25 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-500/30 dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white md:hidden"
             aria-label="Open menu"
             onClick={() => setMenuOpen(true)}
           >
@@ -278,7 +274,7 @@ export function Navbar() {
                   className={buttonVariants({
                     variant: "outline",
                     className:
-                      "w-full rounded-lg hover:border-emerald-600 hover:bg-emerald-600 hover:text-white",
+                      "w-full rounded-lg hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white",
                   })}
                 >
                   Login
@@ -301,7 +297,7 @@ export function Navbar() {
                     {user.image && (
                       <AvatarImage src={user.image} alt={user.name} />
                     )}
-                    <AvatarFallback className="bg-emerald-600/15 text-xs font-semibold text-emerald-700">
+                    <AvatarFallback className="bg-emerald-600/15 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -323,11 +319,7 @@ export function Navbar() {
                 <Link
                   href={profiles[role] ?? "/dashboard/profile"}
                   onClick={() => setMenuOpen(false)}
-                  className={buttonVariants({
-                    variant: "outline",
-                    className:
-                      "w-full gap-2 rounded-lg hover:border-emerald-600 hover:bg-emerald-600 hover:text-white",
-                  })}
+                  className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-sm font-medium text-foreground transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:hover:border-emerald-500 dark:hover:bg-emerald-600 dark:hover:text-white"
                 >
                   <UserRound className="size-4" />
                   Profile
@@ -335,7 +327,7 @@ export function Navbar() {
                 <Button
                   variant="ghost"
                   onClick={logout}
-                  className="w-full gap-2 rounded-lg text-red-600 hover:bg-red-600 hover:text-white"
+                  className="w-full gap-2 rounded-lg text-red-600 hover:bg-red-600 hover:text-white dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white"
                 >
                   <LogOut className="size-4" />
                   Logout

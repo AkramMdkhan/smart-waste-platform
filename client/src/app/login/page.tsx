@@ -74,6 +74,7 @@ function GoogleIcon({ className }: { className?: string }) {
 export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const {
     register,
@@ -94,10 +95,22 @@ export default function LoginPage() {
     router.push(dashboards[data?.user.role ?? "customer"] ?? "/dashboard");
   }
 
-  function handleGoogleLogin() {
-    // TODO: Wire up Better Auth social sign-in once Google OAuth is configured:
-    // await authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" });
-    toast.info("Google login will be available soon.");
+  async function handleGoogleLogin() {
+    setIsGoogleLoading(true);
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+
+      if (error) {
+        toast.error(error.message ?? "Google login failed");
+        setIsGoogleLoading(false);
+      }
+    } catch {
+      toast.error("Something went wrong with Google login");
+      setIsGoogleLoading(false);
+    }
   }
 
   return (
@@ -146,10 +159,15 @@ export default function LoginPage() {
             type="button"
             variant="outline"
             size="lg"
+            disabled={isGoogleLoading || isSubmitting}
             onClick={handleGoogleLogin}
             className="h-11 w-full gap-2.5 border-border/80 bg-background font-medium hover:bg-muted"
           >
-            <GoogleIcon className="size-4 shrink-0" />
+            {isGoogleLoading ? (
+              <Loader2 className="size-4 shrink-0 animate-spin" />
+            ) : (
+              <GoogleIcon className="size-4 shrink-0" />
+            )}
             Continue with Google
           </Button>
 
@@ -220,7 +238,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               size="lg"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isGoogleLoading}
               className="h-11 w-full gap-2 bg-emerald-500 font-semibold text-white hover:bg-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
             >
               {isSubmitting ? (

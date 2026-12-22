@@ -71,6 +71,7 @@ function GoogleIcon({ className }: { className?: string }) {
 export default function RegisterPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const {
     register,
@@ -90,10 +91,22 @@ export default function RegisterPage() {
     router.push("/dashboard");
   }
 
-  function handleGoogleSignUp() {
-    // TODO: Wire up Better Auth social sign-in once Google OAuth is configured:
-    // await authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" });
-    toast.info("Google sign-up will be available soon.");
+  async function handleGoogleSignUp() {
+    setIsGoogleLoading(true);
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+
+      if (error) {
+        toast.error(error.message ?? "Google sign-up failed");
+        setIsGoogleLoading(false);
+      }
+    } catch {
+      toast.error("Something went wrong with Google sign-up");
+      setIsGoogleLoading(false);
+    }
   }
 
   return (
@@ -142,10 +155,15 @@ export default function RegisterPage() {
             type="button"
             variant="outline"
             size="lg"
+            disabled={isGoogleLoading || isSubmitting}
             onClick={handleGoogleSignUp}
             className="h-11 w-full gap-2.5 border-border/80 bg-background font-medium hover:bg-muted"
           >
-            <GoogleIcon className="size-4 shrink-0" />
+            {isGoogleLoading ? (
+              <Loader2 className="size-4 shrink-0 animate-spin" />
+            ) : (
+              <GoogleIcon className="size-4 shrink-0" />
+            )}
             Continue with Google
           </Button>
 
@@ -262,7 +280,7 @@ export default function RegisterPage() {
             <Button
               type="submit"
               size="lg"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isGoogleLoading}
               className="h-11 w-full gap-2 bg-emerald-500 font-semibold text-white hover:bg-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
             >
               {isSubmitting ? (
