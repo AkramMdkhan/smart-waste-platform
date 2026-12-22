@@ -84,37 +84,37 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.627 0.194 149.214);
-  --primary-foreground: oklch(0.145 0.02 150);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.165 0.014 165);
+  --foreground: oklch(0.955 0.01 155);
+  --card: oklch(0.205 0.016 165);
+  --card-foreground: oklch(0.955 0.01 155);
+  --popover: oklch(0.215 0.017 165);
+  --popover-foreground: oklch(0.955 0.01 155);
+  --primary: oklch(0.7 0.17 150);
+  --primary-foreground: oklch(0.165 0.03 160);
+  --secondary: oklch(0.27 0.02 165);
+  --secondary-foreground: oklch(0.955 0.01 155);
+  --muted: oklch(0.25 0.018 165);
+  --muted-foreground: oklch(0.7 0.02 160);
+  --accent: oklch(0.29 0.026 165);
+  --accent-foreground: oklch(0.955 0.01 155);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.527 0.154 150.069);
-  --chart-1: oklch(0.627 0.194 149.214);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.488 0.12 230);
-  --chart-4: oklch(0.769 0.188 70.08);
-  --chart-5: oklch(0.577 0.2 27);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.627 0.194 149.214);
-  --sidebar-primary-foreground: oklch(0.145 0.02 150);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.65 0.17 150);
+  --chart-1: oklch(0.72 0.17 150);
+  --chart-2: oklch(0.72 0.12 185);
+  --chart-3: oklch(0.68 0.13 235);
+  --chart-4: oklch(0.82 0.16 80);
+  --chart-5: oklch(0.7 0.19 25);
+  --sidebar: oklch(0.19 0.028 165);
+  --sidebar-foreground: oklch(0.94 0.012 155);
+  --sidebar-primary: oklch(0.72 0.17 150);
+  --sidebar-primary-foreground: oklch(0.165 0.03 160);
+  --sidebar-accent: oklch(0.27 0.045 163);
+  --sidebar-accent-foreground: oklch(0.985 0.005 155);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.65 0.17 150);
 }
 
 @layer base {
@@ -127,4 +127,13 @@
   html {
     @apply font-sans;
   }
+  /* dark scrollbars and form controls in dark mode */
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
 }
+
