@@ -23,6 +23,7 @@ import customerPayRoutes from "./routes/customer-pay.routes.js";
 import paymentRoutes from "./routes/payments.routes.js";
 import adminPaymentRoutes from "./routes/admin-payments.routes.js";
 import notificationRoutes from "./routes/notifications.routes.js";
+import adminStatsRoutes from "./routes/admin-stats.routes.js";
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 
@@ -62,6 +63,7 @@ app.use("/api/customer/requests", customerPayRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/payments", adminPaymentRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/admin/stats", adminStatsRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
