@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { NotificationBell } from "@/components/notification-bell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -193,6 +194,7 @@ export function DashboardShell({ role, user, children }: Props) {
 
           <div className="flex items-center gap-2">
             <NotificationBell />
+            <ThemeToggle />
             <Link
               href="/"
               aria-label="Go to website"
