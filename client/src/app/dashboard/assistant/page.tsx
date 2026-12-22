@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, RotateCcw, Send, User } from "lucide-react";
+import { Bot, Loader2, RotateCcw, Send, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -209,13 +209,12 @@ export default function AssistantPage() {
                 <Bot className="size-4" />
               </span>
               <div
-                className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-muted px-4 py-3"
+                className="flex items-center gap-2 rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm text-muted-foreground"
                 role="status"
-                aria-label="The assistant is typing"
+                aria-live="polite"
               >
-                <span className="size-2 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.3s]" />
-                <span className="size-2 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.15s]" />
-                <span className="size-2 animate-bounce rounded-full bg-muted-foreground/60" />
+                <Loader2 className="size-4 animate-spin text-primary" />
+                <span>Thinking...</span>
               </div>
             </div>
           )}
@@ -270,15 +269,18 @@ export default function AssistantPage() {
               aria-label="Your message"
               className="min-h-0 resize-none"
             />
-            <Button type="submit" size="icon" disabled={loading || input.trim() === ""} aria-label="Send">
-              <Send className="size-4" />
+            <Button
+              type="submit"
+              size="icon"
+              disabled={loading || input.trim() === ""}
+              aria-label="Send"
+            >
+              {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             </Button>
           </div>
 
           <div className="mt-2 flex justify-between gap-3 text-xs text-muted-foreground">
-            <p>
-              General guidance only. The assistant cannot see your requests or payments.
-            </p>
+            <p>General guidance only. The assistant cannot see your requests or payments.</p>
             {input.length > MAX_LENGTH * 0.8 && (
               <p>
                 {input.length}/{MAX_LENGTH}
