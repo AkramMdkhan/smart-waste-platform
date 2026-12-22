@@ -8,6 +8,7 @@ import {
   PAYMENT_STATUSES,
   REQUEST_STATUSES,
 } from "../models/collection-request.model.js";
+import { notifyUser } from "../utils/notify.js";
 
 const router = Router();
 router.use(requireAuth, requireRole("admin"));
@@ -127,13 +128,14 @@ router.patch("/:id/approve", async (req, res) => {
   if (!operator) throw new AppError(404, "Operator not found");
   if (operator.isActive === false) throw new AppError(400, "This operator is not active");
 
-  const current = await CollectionRequest.findById(_id).select("status");
+  const current = await CollectionRequest.findById(_id).select("status operatorId");
   if (!current) throw new AppError(404, "Request not found");
   if (!BEFORE_COLLECTION.includes(current.status as (typeof BEFORE_COLLECTION)[number])) {
     throw new AppError(409, "This request can no longer be approved or reassigned");
   }
 
   const reassigning = current.status !== "REQUESTED";
+  const previousOperatorId = current.operatorId;
 
   // the status in the filter makes this safe if two admins click at once
   const updated = await CollectionRequest.findOneAndUpdate(
@@ -156,6 +158,31 @@ router.patch("/:id/approve", async (req, res) => {
     { new: true },
   );
   if (!updated) throw new AppError(409, "This request was just changed, please reload");
+
+  // tell the customer
+  await notifyUser(updated.customerId, "customer", {
+    title: reassigning ? "Operator changed" : "Request approved",
+    message: reassigning
+      ? `${operator.name} is now assigned to request ${updated.requestNumber}. The pickup schedule will be confirmed again.`
+      : `Your request ${updated.requestNumber} was approved. ${operator.name} will collect your waste.`,
+    requestId: updated._id,
+  });
+
+  // tell the new operator
+  await notifyUser(operator._id, "operator", {
+    title: "New request assigned",
+    message: `Request ${updated.requestNumber} from ${updated.customerName} was assigned to you. Please confirm the pickup schedule.`,
+    requestId: updated._id,
+  });
+
+  // tell the previous operator, if the request moved to someone else
+  if (reassigning && previousOperatorId && String(previousOperatorId) !== String(operator._id)) {
+    await notifyUser(previousOperatorId, "operator", {
+      title: "Request reassigned",
+      message: `Request ${updated.requestNumber} was assigned to another operator.`,
+      requestId: updated._id,
+    });
+  }
 
   res.json({
     success: true,
@@ -183,6 +210,20 @@ router.patch("/:id/reject", async (req, res) => {
     const exists = await CollectionRequest.exists({ _id });
     if (!exists) throw new AppError(404, "Request not found");
     throw new AppError(409, "A request can only be rejected before collection starts");
+  }
+
+  await notifyUser(updated.customerId, "customer", {
+    title: "Request rejected",
+    message: `Your request ${updated.requestNumber} was rejected. Reason: ${reason}`,
+    requestId: updated._id,
+  });
+
+  if (updated.operatorId) {
+    await notifyUser(updated.operatorId, "operator", {
+      title: "Request rejected",
+      message: `Request ${updated.requestNumber} was rejected by the admin, so you no longer need to collect it.`,
+      requestId: updated._id,
+    });
   }
 
   res.json({
@@ -215,6 +256,20 @@ router.patch("/:id/cancel", async (req, res) => {
     const exists = await CollectionRequest.exists({ _id });
     if (!exists) throw new AppError(404, "Request not found");
     throw new AppError(409, "A request can only be cancelled before collection starts");
+  }
+
+  await notifyUser(updated.customerId, "customer", {
+    title: "Request cancelled",
+    message: `Your request ${updated.requestNumber} was cancelled by the admin.`,
+    requestId: updated._id,
+  });
+
+  if (updated.operatorId) {
+    await notifyUser(updated.operatorId, "operator", {
+      title: "Request cancelled",
+      message: `Request ${updated.requestNumber} was cancelled, so you no longer need to collect it.`,
+      requestId: updated._id,
+    });
   }
 
   res.json({
