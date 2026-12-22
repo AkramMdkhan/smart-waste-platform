@@ -93,19 +93,20 @@ export const statusLabel = (status: string) =>
     .replace("_", " ")
     .replace(/^\w/, (letter) => letter.toUpperCase());
 
+// light mode uses soft backgrounds with dark text, dark mode uses tinted backgrounds with light text
 export const statusStyles: Record<string, string> = {
-  REQUESTED: "bg-amber-100 text-amber-800",
-  APPROVED: "bg-blue-100 text-blue-800",
-  REJECTED: "bg-red-100 text-red-800",
-  SCHEDULED: "bg-indigo-100 text-indigo-800",
-  COLLECTED: "bg-cyan-100 text-cyan-800",
-  AWAITING_PAYMENT: "bg-orange-100 text-orange-800",
-  PAID: "bg-emerald-100 text-emerald-800",
-  COMPLETED: "bg-green-100 text-green-800",
-  CANCELLED: "bg-gray-200 text-gray-700",
-  UNPAID: "bg-gray-200 text-gray-700",
-  PENDING: "bg-amber-100 text-amber-800",
-  FAILED: "bg-red-100 text-red-800",
+  REQUESTED: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
+  APPROVED: "bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300",
+  REJECTED: "bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300",
+  SCHEDULED: "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300",
+  COLLECTED: "bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300",
+  AWAITING_PAYMENT: "bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300",
+  PAID: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
+  COMPLETED: "bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300",
+  CANCELLED: "bg-gray-200 text-gray-700 dark:bg-gray-500/25 dark:text-gray-300",
+  UNPAID: "bg-gray-200 text-gray-700 dark:bg-gray-500/25 dark:text-gray-300",
+  PENDING: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
+  FAILED: "bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300",
 };
 
 // today in Dhaka as YYYY-MM-DD, used as the earliest pickup date
