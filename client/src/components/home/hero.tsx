@@ -59,7 +59,7 @@ export function Hero() {
       : (dashboards[role ?? ""] ?? "/");
 
   return (
-    <section className="relative isolate overflow-hidden bg-slate-900">
+    <section className="relative isolate overflow-hidden bg-slate-900 dark:bg-slate-950">
       {/* Full-clarity background image */}
       <Image
         src="/hero-banner2.jpg"
@@ -70,16 +70,16 @@ export function Hero() {
         className="-z-20 object-cover object-center"
       />
 
-      {/* Soft left-to-right scrim: protects text on the left, keeps the right photo crystal clear */}
+      {/* Soft left-to-right scrim: slightly deeper in dark mode for seamless blending */}
       <div
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-transparent"
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-transparent dark:from-slate-950/90 dark:via-slate-950/55 dark:to-slate-950/15"
         aria-hidden="true"
       />
 
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-12 sm:px-6 md:pt-24 md:pb-16 lg:px-8">
         {/* Core Value Proposition & CTAs */}
         <FadeIn className="max-w-2xl space-y-7 text-white">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white backdrop-blur-md sm:text-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white backdrop-blur-md dark:border-white/20 dark:bg-slate-950/40 sm:text-sm">
             <Sparkles className="size-3.5 text-emerald-300" />
             <span>Smart Waste Operations &amp; Recycling Platform</span>
           </div>
@@ -101,7 +101,7 @@ export function Hero() {
               href={pickupHref}
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "h-12 gap-2 rounded-lg bg-emerald-500 px-6 text-sm font-semibold text-white shadow-lg shadow-emerald-950/25 transition-all hover:bg-emerald-600"
+                "h-12 gap-2 rounded-lg bg-emerald-500 px-6 text-sm font-semibold text-white shadow-lg shadow-emerald-950/25 transition-all hover:bg-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               )}
             >
               Request Waste Pickup
@@ -110,7 +110,7 @@ export function Hero() {
 
             <Link
               href="/services"
-              className="inline-flex h-12 items-center justify-center rounded-lg border border-white/60 bg-white/15 px-6 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-white/25"
+              className="inline-flex h-12 items-center justify-center rounded-lg border border-white/60 bg-white/15 px-6 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-white/25 dark:border-white/25 dark:bg-slate-950/40 dark:hover:bg-slate-900/60"
             >
               Explore Services
             </Link>
@@ -127,25 +127,27 @@ export function Hero() {
           </div>
         </FadeIn>
 
-        {/* Bottom Integrated Workflow Bar */}
+        {/* Bottom Integrated Workflow Bar (Adapts to Light & Dark Theme) */}
         <FadeIn delay={0.2} className="mt-14 lg:mt-16">
-          <div className="grid divide-y divide-slate-200/60 overflow-hidden rounded-2xl border border-white/60 bg-white/85 text-slate-900 shadow-lg backdrop-blur-xl md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="grid divide-y divide-slate-200/60 overflow-hidden rounded-2xl border border-white/60 bg-white/85 text-slate-900 shadow-lg backdrop-blur-xl dark:divide-white/10 dark:border-white/15 dark:bg-slate-950/75 dark:text-slate-100 md:grid-cols-3 md:divide-x md:divide-y-0">
             {steps.map((step) => (
               <div
                 key={step.title}
-                className="group flex items-start gap-4 p-5 transition-colors hover:bg-white"
+                className="group flex items-start gap-4 p-5 transition-colors hover:bg-white dark:hover:bg-white/5"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-500/20 dark:text-emerald-300 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950">
                   <step.icon className="size-5" />
                 </span>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold tracking-wider text-emerald-600">
+                    <span className="text-[11px] font-semibold tracking-wider text-emerald-600 dark:text-emerald-400">
                       {step.step}
                     </span>
-                    <p className="text-sm font-semibold text-slate-900">{step.title}</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {step.title}
+                    </p>
                   </div>
-                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                     {step.text}
                   </p>
                 </div>

@@ -90,16 +90,16 @@ export default async function ServicesPage() {
   return (
     <>
       {/* Hero Header */}
-      <section className="relative isolate overflow-hidden border-b border-border/60 bg-gradient-to-b from-emerald-50/80 via-background to-background">
+      <section className="relative isolate overflow-hidden border-b border-border/60 bg-gradient-to-b from-emerald-50/80 via-background to-background dark:from-emerald-950/30 dark:via-background dark:to-background">
         {/* Subtle architectural grid overlay */}
         <div
-          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#10b9810d_1px,transparent_1px),linear-gradient(to_bottom,#10b9810d_1px,transparent_1px)] bg-[size:40px_40px]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#10b9810d_1px,transparent_1px),linear-gradient(to_bottom,#10b9810d_1px,transparent_1px)] bg-[size:40px_40px] dark:bg-[linear-gradient(to_right,#10b98114_1px,transparent_1px),linear-gradient(to_bottom,#10b98114_1px,transparent_1px)]"
           aria-hidden="true"
         />
 
         <Section className="py-16 md:py-24">
           <FadeIn className="mx-auto max-w-3xl space-y-6 text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
               <Sparkles className="size-3.5" />
               Our Services
             </span>
@@ -245,7 +245,7 @@ export default async function ServicesPage() {
                           loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                        <span className="absolute right-3 bottom-3 rounded-full border border-white/60 bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-700 shadow-sm backdrop-blur">
+                        <span className="absolute right-3 bottom-3 rounded-full border border-white/60 bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-700 shadow-sm backdrop-blur dark:border-white/15 dark:bg-slate-950/80 dark:text-emerald-300">
                           ৳{(category.pricePerKg / 100).toFixed(2)} / kg
                         </span>
                       </div>
@@ -289,7 +289,7 @@ export default async function ServicesPage() {
       {/* Bottom CTA Banner */}
       <Section>
         <FadeIn>
-          <div className="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-card to-teal-50/60 px-6 py-12 text-center shadow-sm sm:px-12 md:py-16">
+          <div className="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-card to-teal-50/60 px-6 py-12 text-center shadow-sm dark:border-emerald-900/60 dark:from-emerald-950/40 dark:via-card dark:to-teal-950/20 sm:px-12 md:py-16">
             <div className="mx-auto max-w-2xl space-y-5">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                 <ShieldCheck className="size-3.5" />
