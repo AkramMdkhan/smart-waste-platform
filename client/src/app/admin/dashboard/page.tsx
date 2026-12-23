@@ -47,6 +47,7 @@ type Stats = {
   statusCounts: Record<string, number>;
   monthlyRequests: { month: string; requests: number }[];
   monthlyRevenue: { month: string; revenue: number; payments: number }[]; // paisa
+  monthlyWeight: { month: string; kg: number; collections: number }[];
   categories: { name: string; kg: number }[];
   areas: { name: string; requests: number; kg: number }[];
   centers: {
@@ -217,7 +218,25 @@ export default function AdminDashboardPage() {
                 series={[{ key: "revenue", label: "Revenue", color: "var(--chart-2)" }]}
               />
             </ChartCard>
+          </div>
 
+          <ChartCard
+            title="Monthly waste collection"
+            description="Kilograms actually collected per month"
+            loading={loading}
+            empty={!stats?.monthlyWeight.some((row) => row.kg > 0)}
+            emptyText="No waste collected yet."
+          >
+            <BarSeriesChart
+              data={stats?.monthlyWeight ?? []}
+              xKey="month"
+              xFormatter={formatMonth}
+              valueFormatter={(value) => `${value} kg`}
+              series={[{ key: "kg", label: "Weight (kg)", color: "var(--chart-3)" }]}
+            />
+          </ChartCard>
+
+          <div className="grid gap-6 lg:grid-cols-2">
             <ChartCard
               title="Waste category distribution"
               description="Kilograms collected per category"
