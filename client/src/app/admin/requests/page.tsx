@@ -235,57 +235,75 @@ export default function AdminRequestsPage() {
             )}
 
             {!loading &&
-              items.map((request) => (
-                <TableRow key={request._id}>
-                  <TableCell className="font-medium">
-                    <Link
-                      href={`/admin/requests/${request._id}`}
-                      className="hover:underline"
-                    >
-                      {request.requestNumber}
-                    </Link>
-                    <p className="text-xs font-normal text-muted-foreground">
-                      {formatDate(request.createdAt)}
-                    </p>
-                  </TableCell>
-                  <TableCell>{request.customerName}</TableCell>
-                  <TableCell className="hidden max-w-[10rem] truncate xl:table-cell">
-                    {request.areaName}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {formatDate(request.scheduledDate ?? request.preferredDate)}
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell">
-                    {request.operatorName ?? (
-                      <span className="text-muted-foreground">Not assigned</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {request.finalFee !== undefined ? (
-                      formatMoney(request.finalFee)
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {formatMoney(request.estimatedFee)} est.
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={request.status} />
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell">
-                    <StatusBadge status={request.paymentStatus} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Link
-                      href={`/admin/requests/${request._id}`}
-                      aria-label={`View ${request.requestNumber}`}
-                      className="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"
-                    >
-                      <Eye className="size-4" />
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              ))}
+              items.map((request) => {
+                const pickupDate = formatDate(request.scheduledDate ?? request.preferredDate);
+
+                return (
+                  <TableRow key={request._id}>
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/admin/requests/${request._id}`}
+                        className="hover:underline"
+                      >
+                        {request.requestNumber}
+                      </Link>
+                      <p className="text-xs font-normal text-muted-foreground">
+                        {formatDate(request.createdAt)}
+                      </p>
+
+                      {/* payment status and operator, shown here when their columns are hidden */}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-muted-foreground lg:hidden">
+                        <StatusBadge status={request.paymentStatus} />
+                        <span>{request.operatorName ?? "No operator yet"}</span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell>
+                      {request.customerName}
+
+                      {/* area and pickup date, shown here when their columns are hidden */}
+                      <div className="mt-1 space-y-0.5 text-xs text-muted-foreground xl:hidden">
+                        <p>{request.areaName}</p>
+                        <p className="md:hidden">Pickup: {pickupDate}</p>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="hidden max-w-[10rem] truncate xl:table-cell">
+                      {request.areaName}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">{pickupDate}</TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      {request.operatorName ?? (
+                        <span className="text-muted-foreground">Not assigned</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {request.finalFee !== undefined ? (
+                        formatMoney(request.finalFee)
+                      ) : (
+                        <span className="text-muted-foreground">
+                          {formatMoney(request.estimatedFee)} est.
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={request.status} />
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <StatusBadge status={request.paymentStatus} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Link
+                        href={`/admin/requests/${request._id}`}
+                        aria-label={`View ${request.requestNumber}`}
+                        className="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"
+                      >
+                        <Eye className="size-4" />
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
           </TableBody>
         </Table>
       </div>
@@ -319,6 +337,3 @@ export default function AdminRequestsPage() {
     </div>
   );
 }
-
-
-
