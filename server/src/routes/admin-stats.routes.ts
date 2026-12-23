@@ -45,6 +45,7 @@ router.get("/", async (_req, res) => {
     revenue,
     monthlyRequests,
     monthlyRevenue,
+    monthlyWeight,
     categories,
     areas,
     centers,
@@ -111,6 +112,18 @@ router.get("/", async (_req, res) => {
           _id: monthOf("$paidAt"),
           revenue: { $sum: "$amount" },
           payments: { $sum: 1 },
+        },
+      },
+    ]),
+
+    // monthly waste collection: kilograms actually collected, by the month of collection
+    CollectionRequest.aggregate<{ _id: string; kg: number; collections: number }>([
+      { $match: { collectedAt: { $gte: since } } },
+      {
+        $group: {
+          _id: monthOf("$collectedAt"),
+          kg: { $sum: { $sum: "$items.actualKg" } },
+          collections: { $sum: 1 },
         },
       },
     ]),
@@ -187,6 +200,7 @@ router.get("/", async (_req, res) => {
   const weight = totals[0];
   const requestsByMonth = new Map(monthlyRequests.map((row) => [row._id, row.requests]));
   const revenueByMonth = new Map(monthlyRevenue.map((row) => [row._id, row]));
+  const weightByMonth = new Map(monthlyWeight.map((row) => [row._id, row]));
 
   res.json({
     success: true,
@@ -212,6 +226,11 @@ router.get("/", async (_req, res) => {
         month: key,
         revenue: revenueByMonth.get(key)?.revenue ?? 0,
         payments: revenueByMonth.get(key)?.payments ?? 0,
+      })),
+      monthlyWeight: months.map((key) => ({
+        month: key,
+        kg: round(weightByMonth.get(key)?.kg ?? 0),
+        collections: weightByMonth.get(key)?.collections ?? 0,
       })),
 
       categories: categories.map((row) => ({ name: row._id, kg: round(row.kg) })),
