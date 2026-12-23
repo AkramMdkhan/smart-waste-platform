@@ -16,7 +16,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// the colours come from the theme tokens in globals.css
+// the colours come from the theme tokens in globals.css, so they follow light and dark mode
 export const chartColors = [
   "var(--chart-1)",
   "var(--chart-2)",
@@ -24,6 +24,25 @@ export const chartColors = [
   "var(--chart-4)",
   "var(--chart-5)",
 ];
+
+// the tooltip box uses the same colours as the rest of the app
+const tooltipProps = {
+  contentStyle: {
+    backgroundColor: "var(--popover)",
+    border: "1px solid var(--border)",
+    borderRadius: 8,
+    color: "var(--popover-foreground)",
+    boxShadow: "0 4px 12px rgb(0 0 0 / 0.12)",
+  },
+  itemStyle: { color: "var(--popover-foreground)" },
+  labelStyle: { color: "var(--popover-foreground)", fontWeight: 600 },
+};
+
+const axisTick = { fill: "var(--muted-foreground)", fontSize: 12 };
+
+const legendText = (value: string) => (
+  <span style={{ color: "var(--foreground)", fontSize: 12 }}>{value}</span>
+);
 
 // "2026-12" becomes "Dec 26"
 export function formatMonth(value: string) {
@@ -98,17 +117,18 @@ export function BarSeriesChart({
         <XAxis
           dataKey={xKey}
           tickFormatter={xFormatter}
+          tick={axisTick}
           tickLine={false}
           axisLine={false}
-          fontSize={12}
         />
-        <YAxis tickLine={false} axisLine={false} fontSize={12} allowDecimals={false} />
+        <YAxis tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
         <Tooltip
-          cursor={{ fill: "var(--muted)" }}
+          {...tooltipProps}
+          cursor={{ fill: "var(--muted)", opacity: 0.6 }}
           labelFormatter={(label) => xFormatter(String(label))}
           formatter={(value) => valueFormatter(Number(value))}
         />
-        {series.length > 1 && <Legend />}
+        {series.length > 1 && <Legend formatter={legendText} />}
         {series.map((entry, index) => (
           <Bar
             key={entry.key}
@@ -151,8 +171,8 @@ export function DonutChart({
             <Cell key={entry.name} fill={colors[index % colors.length]} />
           ))}
         </Pie>
-        <Tooltip formatter={(value) => valueFormatter(Number(value))} />
-        <Legend verticalAlign="bottom" iconType="circle" />
+        <Tooltip {...tooltipProps} formatter={(value) => valueFormatter(Number(value))} />
+        <Legend verticalAlign="bottom" iconType="circle" formatter={legendText} />
       </PieChart>
     </ResponsiveContainer>
   );
