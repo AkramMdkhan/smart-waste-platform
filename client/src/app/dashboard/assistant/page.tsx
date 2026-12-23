@@ -220,7 +220,7 @@ export default function AssistantPage() {
           )}
 
           {error && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200">
               <p className="flex-1">{error}</p>
               <Button size="sm" variant="outline" onClick={() => ask(messages)} disabled={loading}>
                 Try again
