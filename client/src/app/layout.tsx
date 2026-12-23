@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { SessionWatcher } from "@/components/session-watcher";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -19,6 +20,7 @@ export default function RootLayout({
     <html lang="en" className={geist.variable} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider>
+          <SessionWatcher />
           {children}
           <Toaster richColors position="top-right" />
         </ThemeProvider>
