@@ -29,7 +29,7 @@ async function getCategories(): Promise<Category[] | null> {
 
 export async function CategoriesSection() {
   const categories = await getCategories();
-  const shown = categories?.slice(0, 8) ?? [];
+  const shown = categories?.slice(0, 6) ?? [];
 
   return (
     <Section id="categories" className="relative">

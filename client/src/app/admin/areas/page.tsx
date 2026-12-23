@@ -42,7 +42,7 @@ type AreaList = {
   pages: number;
 };
 
-const LIMIT = 10;
+const LIMIT = 6;
 
 export default function AdminAreasPage() {
   const [result, setResult] = useState<{ key: string; data: AreaList | null } | null>(null);

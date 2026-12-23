@@ -45,7 +45,7 @@ type CenterList = {
   pages: number;
 };
 
-const LIMIT = 10;
+const LIMIT = 6;
 
 export default function AdminRecyclingCentersPage() {
   const [result, setResult] = useState<{ key: string; data: CenterList | null } | null>(
