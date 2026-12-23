@@ -159,7 +159,7 @@ export default function MyRequestsPage() {
         </Select>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -205,48 +205,57 @@ export default function MyRequestsPage() {
             )}
 
             {!loading &&
-              items.map((request) => (
-                <TableRow key={request._id}>
-                  <TableCell className="font-medium">
-                    <Link
-                      href={`/dashboard/requests/${request._id}`}
-                      className="hover:underline"
-                    >
-                      {request.requestNumber}
-                    </Link>
-                    <p className="text-xs font-normal text-muted-foreground">
-                      {formatDate(request.createdAt)}
-                    </p>
-                  </TableCell>
-                  <TableCell className="hidden max-w-xs truncate lg:table-cell">
-                    {request.items.map((item) => item.categoryName).join(", ")}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {formatDate(request.scheduledDate ?? request.preferredDate)}
-                  </TableCell>
-                  <TableCell>
-                    {request.finalFee !== undefined ? (
-                      formatMoney(request.finalFee)
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {formatMoney(request.estimatedFee)} est.
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={request.status} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Link
-                      href={`/dashboard/requests/${request._id}`}
-                      aria-label={`View ${request.requestNumber}`}
-                      className="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"
-                    >
-                      <Eye className="size-4" />
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              ))}
+              items.map((request) => {
+                const categories = request.items.map((item) => item.categoryName).join(", ");
+                const pickupDate = formatDate(request.scheduledDate ?? request.preferredDate);
+
+                return (
+                  <TableRow key={request._id}>
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/dashboard/requests/${request._id}`}
+                        className="hover:underline"
+                      >
+                        {request.requestNumber}
+                      </Link>
+                      <p className="text-xs font-normal text-muted-foreground">
+                        {formatDate(request.createdAt)}
+                      </p>
+
+                      {/* details from the hidden columns, shown here on smaller screens */}
+                      <div className="mt-1 space-y-0.5 text-xs font-normal text-muted-foreground lg:hidden">
+                        <p>{categories}</p>
+                        <p className="sm:hidden">Pickup: {pickupDate}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden max-w-xs truncate lg:table-cell">
+                      {categories}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">{pickupDate}</TableCell>
+                    <TableCell>
+                      {request.finalFee !== undefined ? (
+                        formatMoney(request.finalFee)
+                      ) : (
+                        <span className="text-muted-foreground">
+                          {formatMoney(request.estimatedFee)} est.
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={request.status} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Link
+                        href={`/dashboard/requests/${request._id}`}
+                        aria-label={`View ${request.requestNumber}`}
+                        className="inline-flex size-9 items-center justify-center rounded-md hover:bg-accent"
+                      >
+                        <Eye className="size-4" />
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
           </TableBody>
         </Table>
       </div>
