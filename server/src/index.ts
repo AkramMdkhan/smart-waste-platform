@@ -25,29 +25,48 @@ import adminPaymentRoutes from "./routes/admin-payments.routes.js";
 import notificationRoutes from "./routes/notifications.routes.js";
 import adminStatsRoutes from "./routes/admin-stats.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
+
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 
-app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+const allowedOrigins = (process.env.CLIENT_URL ?? "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
 
-// every request waits for the database connection
-app.use(async (_req, _res, next) => {
-  await connectDB();
-  next();
-});
+app.use(helmet());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (_req, res) => {
   res.json({ success: true, data: null, message: "Server is running" });
 });
 
+// Connect to DB for routes that need MongoDB (keep /api/health fast for probes)
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use("/api/me", meRoutes);
 app.use("/api/admin/categories", adminCategoryRoutes);
 app.use("/api/uploads", uploadRoutes);
-
-// these two must stay after all routes
 app.use("/api/admin/areas", adminAreaRoutes);
 app.use("/api/areas", areaRoutes);
 app.use("/api/admin/recycling-centers", adminRecyclingCenterRoutes);
@@ -55,21 +74,21 @@ app.use("/api/operator/recycling-centers", operatorRecyclingCenterRoutes);
 app.use("/api/admin/operators", adminOperatorRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/customer/requests", customerRequestRoutes);
+app.use("/api/customer/requests", customerPayRoutes);
 app.use("/api/customer/payments", customerPaymentRoutes);
 app.use("/api/customer/stats", customerStatsRoutes);
 app.use("/api/admin/requests", adminRequestRoutes);
 app.use("/api/operator/requests", operatorRequestRoutes);
 app.use("/api/operator/stats", operatorStatsRoutes);
-app.use("/api/customer/requests", customerPayRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/payments", adminPaymentRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/admin/stats", adminStatsRoutes);
 app.use("/api/ai", aiRoutes);
+
 app.use(notFound);
 app.use(errorHandler);
 
-// Vercel runs the app itself, so only listen on our own computer
 if (!process.env.VERCEL) {
   connectDB()
     .then(() => {

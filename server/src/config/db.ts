@@ -1,20 +1,30 @@
 import mongoose from "mongoose";
 
-let connection: Promise<typeof mongoose> | null = null;
+declare global {
+  var __mongoosePromise: Promise<typeof mongoose> | undefined;
+}
 
-export function connectDB() {
-  if (!connection) {
-    const uri = process.env.MONGODB_URI;
-
-    if (!uri) {
-      throw new Error("MONGODB_URI is missing in .env");
-    }
-
-    connection = mongoose.connect(uri).catch((error) => {
-      connection = null;
-      throw error;
-    });
+export async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
   }
 
-  return connection;
+  if (!globalThis.__mongoosePromise) {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error("MONGODB_URI is missing in Vercel/environment variables");
+    }
+
+    globalThis.__mongoosePromise = mongoose
+      .connect(uri, {
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 5000,
+      })
+      .catch((error) => {
+        globalThis.__mongoosePromise = undefined;
+        throw error;
+      });
+  }
+
+  return globalThis.__mongoosePromise;
 }
