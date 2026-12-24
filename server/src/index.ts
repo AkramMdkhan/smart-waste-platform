@@ -27,6 +27,7 @@ import adminStatsRoutes from "./routes/admin-stats.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const port = Number(process.env.PORT) || 5000;
 
 const allowedOrigins = (process.env.CLIENT_URL ?? "")
@@ -34,19 +35,25 @@ const allowedOrigins = (process.env.CLIENT_URL ?? "")
   .map((o) => o.trim())
   .filter(Boolean);
 
+const corsMiddleware = cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  credentials: true,
+});
+
 app.use(helmet());
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    credentials: true,
-  })
-);
+
+app.use((req, res, next) => {
+  // SSLCommerz callbacks come from the gateway's origin, not from our client
+  if (req.path.startsWith("/api/payments")) return next();
+  corsMiddleware(req, res, next);
+});
+
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
