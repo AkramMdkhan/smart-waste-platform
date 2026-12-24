@@ -25,6 +25,7 @@ import adminPaymentRoutes from "./routes/admin-payments.routes.js";
 import notificationRoutes from "./routes/notifications.routes.js";
 import adminStatsRoutes from "./routes/admin-stats.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
+import type { RequestHandler } from "express";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -46,7 +47,7 @@ const corsMiddleware = cors({
   credentials: true,
 });
 
-app.use(helmet());
+app.use((helmet as unknown as () => RequestHandler)());
 
 app.use((req, res, next) => {
   // SSLCommerz callbacks come from the gateway's origin, not from our client
