@@ -35,7 +35,7 @@ type AdminPayment = PaymentRow & { customerName: string; customerEmail?: string 
 
 type PaymentList = PageResult<AdminPayment> & { paidTotal: number };
 
-const LIMIT = 10;
+const LIMIT = 6;
 
 export default function AdminPaymentsPage() {
   const [result, setResult] = useState<{ key: string; data: PaymentList | null } | null>(null);
@@ -217,52 +217,58 @@ export default function AdminPaymentsPage() {
             )}
 
             {!loading &&
-              items.map((payment) => (
-                <TableRow key={payment._id}>
-                  <TableCell className="font-medium">
-                    <Link
-                      href={`/admin/requests/${payment.requestId}`}
-                      className="hover:underline"
-                    >
-                      {payment.requestNumber}
-                    </Link>
+              items.map((payment) => {
+                const date = formatDate(payment.paidAt ?? payment.createdAt);
 
-                    {/* the transaction details from the hidden columns, for small screens */}
-                    <p className="mt-1 text-xs font-normal text-muted-foreground sm:hidden">
-                      {formatDate(payment.paidAt ?? payment.createdAt)}
-                    </p>
-                  </TableCell>
-                  <TableCell>
-                    {payment.customerName}
-                    {payment.customerEmail && (
-                      <p className="hidden text-xs text-muted-foreground sm:block">
-                        {payment.customerEmail}
-                      </p>
-                    )}
-                  </TableCell>
-                  <TableCell className="hidden max-w-[12rem] truncate lg:table-cell">
-                    {payment.transactionId}
-                  </TableCell>
-                  <TableCell>{formatMoney(payment.amount)}</TableCell>
-                  <TableCell className="hidden md:table-cell">{payment.method ?? "-"}</TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {formatDate(payment.paidAt ?? payment.createdAt)}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={payment.status} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`View details of ${payment.transactionId}`}
-                      onClick={() => setSelected(payment)}
-                    >
-                      <Eye className="size-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+                return (
+                  <TableRow key={payment._id}>
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/admin/requests/${payment.requestId}`}
+                        className="hover:underline"
+                      >
+                        {payment.requestNumber}
+                      </Link>
+
+                      {/* details from the hidden columns, shown here on smaller screens */}
+                      <div className="mt-1 space-y-0.5 text-xs font-normal text-muted-foreground lg:hidden">
+                        <p className="break-all">{payment.transactionId}</p>
+                        <p className="md:hidden">Method: {payment.method ?? "-"}</p>
+                        <p className="sm:hidden">{date}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {payment.customerName}
+                      {payment.customerEmail && (
+                        <p className="hidden break-all text-xs text-muted-foreground sm:block">
+                          {payment.customerEmail}
+                        </p>
+                      )}
+                    </TableCell>
+                    <TableCell className="hidden max-w-[12rem] truncate lg:table-cell">
+                      {payment.transactionId}
+                    </TableCell>
+                    <TableCell>{formatMoney(payment.amount)}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {payment.method ?? "-"}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">{date}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={payment.status} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`View details of ${payment.transactionId}`}
+                        onClick={() => setSelected(payment)}
+                      >
+                        <Eye className="size-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
           </TableBody>
         </Table>
       </div>
