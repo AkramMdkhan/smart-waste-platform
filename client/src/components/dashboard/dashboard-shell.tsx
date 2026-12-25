@@ -110,9 +110,9 @@ export function DashboardShell({ role, user, children }: Props) {
       clearApiToken();
       toast("Logged out successfully", {
         style: {
-          background: "#ef4444",
-          color: "#ffffff",
-          border: "1px solid #dc2626",
+          background: "#dcfce7",
+          color: "#166534",
+          border: "1px solid #bbf7d0",
         },
       });
       router.push("/login");
