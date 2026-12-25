@@ -12,7 +12,7 @@
 
 <br />
 
-<img src="docs/homepage.jpg" alt="Smart Waste homepage" width="100%" />
+<img src="docs/homepage.JPG" alt="Smart Waste homepage" width="100%" />
 
 </div>
 
