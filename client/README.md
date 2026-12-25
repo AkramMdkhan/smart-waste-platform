@@ -68,6 +68,8 @@ Payments run in the **SSLCommerz sandbox**, so no real money is charged.
 
 ## Architecture
 
+![System architecture](docs/Architecture.png)
+
 ```
 Browser ──► Next.js client (Better Auth, sessions) ──► MongoDB Atlas
    │                                                        ▲
