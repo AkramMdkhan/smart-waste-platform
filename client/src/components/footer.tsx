@@ -3,9 +3,9 @@ import {
   Mail,
   MapPin,
   Phone,
-  Recycle,
   ShieldCheck,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL!;
@@ -78,11 +78,16 @@ export async function Footer() {
         {/* Main columns — tightened top spacing */}
         <div className="grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand */}
+
           <div className="space-y-4 lg:col-span-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-green-400 text-emerald-950 shadow-lg shadow-green-500/20 dark:bg-emerald-400 dark:text-slate-950 dark:shadow-emerald-500/15">
-                <Recycle className="size-5" />
-              </span>
+            <Link href="/" className="flex items-center gap-3">
+              <Image
+                src="/smart-waste-logo.png"
+                alt="Smart Waste Logo"
+                width={56}
+                height={56}
+                className="size-16 rounded-xl object-contain"
+              />
               <span className="flex flex-col leading-none">
                 <span className="text-[15px] font-semibold tracking-tight text-white">
                   Smart Waste
@@ -94,7 +99,7 @@ export async function Footer() {
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-emerald-100/70">
-              A smart way to request waste collection, track every pickup and see how
+              A smart way to request waste collection, <br /> track every pickup and see how
               your waste is recycled.
             </p>
 
