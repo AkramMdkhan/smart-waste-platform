@@ -157,7 +157,7 @@ export function CollectCard({ requestId, status, items, onChanged }: Props) {
 
         <div className="space-y-2">
           <Label>Collection proof photo (optional)</Label>
-          <ImageUpload value={proofImageUrl} onChange={setProofImageUrl} />
+          <ImageUpload value={proofImageUrl} onChange={setProofImageUrl} shape ="avatar" />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4">
