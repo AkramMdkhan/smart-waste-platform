@@ -9,6 +9,9 @@ const client = globalForAuth._mongoClient ?? new MongoClient(process.env.MONGODB
 if (process.env.NODE_ENV !== "production") globalForAuth._mongoClient = client;
 
 const db = client.db();
+export async function ensureDb() {
+  await client.connect();
+}
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
