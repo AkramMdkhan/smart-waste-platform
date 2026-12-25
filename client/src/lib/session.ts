@@ -6,11 +6,19 @@ import { auth } from "./auth";
 export type Role = "admin" | "operator" | "customer";
 
 export const getSession = cache(async () => {
-  return auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+
+  try {
+    return await auth.api.getSession({ headers: requestHeaders });
+  } catch (error) {
+    console.error("DEBUG getSession failed:", error);
+    throw error;
+  }
 });
 
 export async function requireRole(...roles: Role[]) {
   const session = await getSession();
+  console.log("DEBUG requireRole:", { needed: roles, got: session?.user.role ?? "no session" });
 
   if (!session) redirect("/login");
 
