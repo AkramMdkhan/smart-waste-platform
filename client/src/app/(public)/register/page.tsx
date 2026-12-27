@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
@@ -10,8 +9,6 @@ import {
   Lock,
   Mail,
   Phone,
-  Recycle,
-  ShieldCheck,
   User,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,15 +17,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { AuthPanel } from "@/components/auth-panel";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
@@ -110,84 +100,34 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-emerald-50/70 via-background to-background p-4 dark:from-emerald-950/30 dark:via-background dark:to-background sm:p-6">
-      {/* Subtle architectural grid overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#10b9810d_1px,transparent_1px),linear-gradient(to_bottom,#10b9810d_1px,transparent_1px)] bg-[size:40px_40px] dark:bg-[linear-gradient(to_right,#10b98114_1px,transparent_1px),linear-gradient(to_bottom,#10b98114_1px,transparent_1px)]"
-        aria-hidden="true"
-      />
+    <div className="flex justify-center bg-gradient-to-b from-emerald-50/70 to-background px-4 py-12 dark:from-emerald-950/30 sm:py-16">
+      <div className="grid w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-xl lg:min-h-[680px] lg:max-w-6xl lg:grid-cols-2">
+        {/* Left animated panel (large screens only) */}
+        <AuthPanel />
 
-      {/* Top back link */}
-      <div className="mb-6 flex w-full max-w-md items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 font-semibold tracking-tight text-foreground"
-        >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-500 text-white dark:text-slate-950">
-            <Recycle className="size-4" />
-          </span>
-          <span>Smart Waste</span>
-        </Link>
-
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          Home
-        </Link>
-      </div>
-
-      {/* Centered Register Card */}
-      <Card className="w-full max-w-md border-border/70 bg-card/95 shadow-lg backdrop-blur-sm">
-        <CardHeader className="space-y-1.5 text-center">
-          <CardTitle className="text-2xl font-bold tracking-tight">
+        {/* Form side */}
+        <div className="flex flex-col justify-center p-6 sm:p-10 lg:px-20">
+          <h1 className="text-3xl font-bold tracking-tight">
             Create an account
-          </CardTitle>
-          <CardDescription>
-            Sign up to schedule pickups and track your recycling impact.
-          </CardDescription>
-        </CardHeader>
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Sign up to schedule your first pickup.
+          </p>
 
-        <CardContent className="space-y-5">
-          {/* Google Sign-Up Button */}
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            disabled={isGoogleLoading || isSubmitting}
-            onClick={handleGoogleSignUp}
-            className="h-11 w-full gap-2.5 border-border/80 bg-background font-medium hover:bg-muted"
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="mt-8 space-y-4"
+            noValidate
           >
-            {isGoogleLoading ? (
-              <Loader2 className="size-4 shrink-0 animate-spin" />
-            ) : (
-              <GoogleIcon className="size-4 shrink-0" />
-            )}
-            Continue with Google
-          </Button>
-
-          {/* Divider */}
-          <div className="relative flex items-center">
-            <div className="w-full border-t border-border" />
-            <span className="shrink-0 bg-card px-3 text-xs uppercase tracking-wider text-muted-foreground">
-              Or continue with email
-            </span>
-            <div className="w-full border-t border-border" />
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            {/* Full Name */}
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <div className="relative">
                 <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="name"
-                  type="text"
                   placeholder="Enter your full name"
                   autoComplete="name"
-                  className="h-11 pl-9"
+                  className="h-12 pl-9"
                   aria-invalid={!!errors.name}
                   {...register("name")}
                 />
@@ -199,7 +139,6 @@ export default function RegisterPage() {
               )}
             </div>
 
-            {/* Email */}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
@@ -209,7 +148,7 @@ export default function RegisterPage() {
                   type="email"
                   placeholder="name@example.com"
                   autoComplete="email"
-                  className="h-11 pl-9"
+                  className="h-12 pl-9"
                   aria-invalid={!!errors.email}
                   {...register("email")}
                 />
@@ -221,7 +160,6 @@ export default function RegisterPage() {
               )}
             </div>
 
-            {/* Phone Number */}
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="relative">
@@ -231,7 +169,7 @@ export default function RegisterPage() {
                   type="tel"
                   placeholder="01XXXXXXXXX"
                   autoComplete="tel"
-                  className="h-11 pl-9"
+                  className="h-12 pl-9"
                   aria-invalid={!!errors.phone}
                   {...register("phone")}
                 />
@@ -243,7 +181,6 @@ export default function RegisterPage() {
               )}
             </div>
 
-            {/* Password */}
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
@@ -253,7 +190,7 @@ export default function RegisterPage() {
                   type={showPassword ? "text" : "password"}
                   placeholder="At least 8 characters"
                   autoComplete="new-password"
-                  className="h-11 pr-10 pl-9"
+                  className="h-12 pr-10 pl-9"
                   aria-invalid={!!errors.password}
                   {...register("password")}
                 />
@@ -261,7 +198,7 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" />
@@ -281,7 +218,7 @@ export default function RegisterPage() {
               type="submit"
               size="lg"
               disabled={isSubmitting || isGoogleLoading}
-              className="h-11 w-full gap-2 bg-emerald-500 font-semibold text-white hover:bg-emerald-600 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+              className="h-12 w-full gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
             >
               {isSubmitting ? (
                 <>
@@ -296,26 +233,40 @@ export default function RegisterPage() {
               )}
             </Button>
           </form>
-        </CardContent>
 
-        <CardFooter className="flex flex-col gap-3 border-t border-border/60 pt-5">
-          <p className="text-center text-sm text-muted-foreground">
+          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="h-px flex-1 bg-border" />
+            OR
+            <div className="h-px flex-1 bg-border" />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={isGoogleLoading || isSubmitting}
+            onClick={handleGoogleSignUp}
+            className="h-12 w-full gap-2.5 font-medium"
+          >
+            {isGoogleLoading ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <GoogleIcon className="size-4" />
+            )}
+            Continue with Google
+          </Button>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-medium text-emerald-600 underline-offset-4 hover:underline dark:text-emerald-400"
+              className="font-medium text-emerald-600 hover:underline dark:text-emerald-400"
             >
               Login
             </Link>
           </p>
-        </CardFooter>
-      </Card>
-
-      {/* Footer trust note */}
-      <div className="mt-6 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-        <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-        <span>Your information is kept private and secure</span>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
