@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -103,9 +104,22 @@ export function Navbar() {
     .toUpperCase();
 
   async function logout() {
-    await authClient.signOut();
+    const { error } = await authClient.signOut();
+
+    if (error) {
+      toast.error("Failed to log out. Please try again.");
+      return;
+    }
+
     clearApiToken();
     setMenuOpen(false);
+    toast("Logged out successfully", {
+      style: {
+        background: "#dcfce7",
+        color: "#166534",
+        border: "1px solid #bbf7d0",
+      },
+    });
     router.push("/");
     router.refresh();
   }
